@@ -97,6 +97,8 @@ public final class Logistics {
         resolveType(level, data, st);
         java.util.EnumSet<VillageType> types = java.util.EnumSet.of(st.type);
         int linked = 0;
+        java.util.Set<BlockPos> members = new java.util.HashSet<>();
+        members.add(pos);
         for (BlockPos p : reachable(data, pos).keySet()) {
             CaravanData.Stop o = data.stop(p);
             if (o == null) continue;
@@ -104,9 +106,12 @@ public final class Logistics {
             if (!mine) continue;
             resolveType(level, data, o);
             types.add(o.type);
+            members.add(p);
             linked++;
         }
-        return new StopContext(st.type, types, linked);
+        int roads = 0;
+        for (CaravanData.Route r : data.routes()) if (r.built && members.contains(r.a) && members.contains(r.b)) roads++;
+        return new StopContext(st.type, types, linked, roads);
     }
 
     public static void resolveType(ServerLevel level, CaravanData data, CaravanData.Stop s) {

@@ -284,7 +284,7 @@ public enum Region {
         GoodsConfig.Meta m = GoodsConfig.metaOf(g);
         if (m == null) return true;
         if (ctx == null) return false;
-        if (ctx.size() < m.net()) return false;
+        if (ctx.size() < m.net() || ctx.roads() < m.roads()) return false;
         if (m.type() == null) return true;
         return ctx.type() == m.type() || (m.linked() && ctx.network().contains(m.type()));
     }
@@ -302,7 +302,7 @@ public enum Region {
         if (ctx != null && ctx.type() != null) {
             regional.sort((a, b) -> Boolean.compare(isOwn(b, ctx), isOwn(a, ctx)));
         }
-        int bonus = ctx == null ? 0 : Math.min(4, Math.max(0, ctx.size() - 1));
+        int bonus = ctx == null ? 0 : Math.min(4, Math.max(0, ctx.size() - 1)) + Math.min(2, ctx.roads() / 2);
         // At least three goods anyone can buy, then the rest
         List<Good> basic = new ArrayList<>(), rest = new ArrayList<>();
         for (Good g : regional) (g.level == 0 ? basic : rest).add(g);
