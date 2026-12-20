@@ -85,6 +85,11 @@ public final class Compat {
         return t == null || !t.contains("ChronicleCaravans") ? null : t.getCompound("ChronicleCaravans").copy();
     }
 
+    /** Applies the item NBT of the goods file (enchantments, attribute modifiers, custom names...). */
+    public static void applyItemTag(ItemStack stack, CompoundTag tag) {
+        stack.setTag(tag);
+    }
+
     public static void setData(ItemStack stack, CompoundTag tag) {
         stack.getOrCreateTag().put("ChronicleCaravans", tag);
     }

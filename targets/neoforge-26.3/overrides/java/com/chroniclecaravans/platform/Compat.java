@@ -95,6 +95,10 @@ public final class Compat {
         return d == null ? null : d.copyTag();
     }
 
+    public static void applyItemTag(ItemStack stack, CompoundTag tag) {
+        net.minecraft.world.item.component.CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
+    }
+
     public static void setData(ItemStack stack, CompoundTag tag) {
         net.minecraft.world.item.component.CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
     }

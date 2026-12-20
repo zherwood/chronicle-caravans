@@ -106,6 +106,14 @@ public final class Compat {
         return d == null ? null : d.copyTag();
     }
 
+    /**
+     * Applies item data from the goods file. On 1.21+ only the custom_data component is set (vanilla components
+     * such as enchantments are not read from the NBT of the file).
+     */
+    public static void applyItemTag(ItemStack stack, CompoundTag tag) {
+        net.minecraft.world.item.component.CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
+    }
+
     public static void setData(ItemStack stack, CompoundTag tag) {
         net.minecraft.world.item.component.CustomData.set(DataComponents.CUSTOM_DATA, stack, tag);
     }

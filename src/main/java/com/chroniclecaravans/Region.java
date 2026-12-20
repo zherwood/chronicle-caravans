@@ -8,6 +8,7 @@ import java.util.Random;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -131,7 +132,13 @@ public enum Region {
      * One line of stock. {@code level}: guild level that unlocks it; {@code costItem}/{@code costCount}: what
      * the player pays (besides {@code emeralds}); {@code ench}: an enchanted book instead of {@code item}.
      */
-    public record Good(int kind, int level, Item costItem, int costCount, int emeralds, Item item, int count, String ench, int enchLevel) {}
+    public record Good(int kind, int level, Item costItem, int costCount, int emeralds, Item item, int count, String ench, int enchLevel,
+            CompoundTag nbt) {
+        /** A good without extra item data. */
+        public Good(int kind, int level, Item costItem, int costCount, int emeralds, Item item, int count, String ench, int enchLevel) {
+            this(kind, level, costItem, costCount, emeralds, item, count, ench, enchLevel, null);
+        }
+    }
 
     private static Good sell(int level, int price, Item item, int count) {
         return new Good(KIND_BUY, level, Items.EMERALD, price, 0, item, count, null, 0);
@@ -191,6 +198,19 @@ public enum Region {
         this.treasures = treasures;
     }
 
+    /** The goods of this region: the built-in ones plus those of config/chroniclecaravans-goods.json. */
+    private Good[] goods() {
+        return GoodsConfig.merge(this, GoodsConfig.Pool.GOODS, goods);
+    }
+
+    private Good[] wants() {
+        return GoodsConfig.merge(this, GoodsConfig.Pool.WANTS, wants);
+    }
+
+    private Good[] treasures() {
+        return GoodsConfig.merge(this, GoodsConfig.Pool.TREASURES, treasures);
+    }
+
     public String key() {
         return name().toLowerCase();
     }
@@ -241,6 +261,7 @@ public enum Region {
     private static MerchantOffer make(ServerLevel level, Good g) {
         ItemStack result = g.ench != null ? Compat.enchantedBook(level, g.ench, g.enchLevel) : new ItemStack(g.item, g.count);
         if (result.isEmpty()) return null;
+        if (g.nbt != null && g.ench == null) Compat.applyItemTag(result, g.nbt.copy());
         int uses = switch (g.kind) {
             case KIND_SELL -> 6;
             case KIND_TREASURE -> 1;
@@ -255,18 +276,42 @@ public enum Region {
      * treasures, sorted by kind then level.
      */
     public List<MerchantOffer> stock(ServerLevel level, RandomSource random) {
+        return stock(level, random, null);
+    }
+
+    /** Whether a good with conditions may be stocked by a stop of this standing. */
+    private static boolean allowed(Good g, com.chroniclecaravans.world.StopContext ctx) {
+        GoodsConfig.Meta m = GoodsConfig.metaOf(g);
+        if (m == null) return true;
+        if (ctx == null) return false;
+        if (ctx.size() < m.net()) return false;
+        if (m.type() == null) return true;
+        return ctx.type() == m.type() || (m.linked() && ctx.network().contains(m.type()));
+    }
+
+    /**
+     * Like {@link #stock(ServerLevel, RandomSource)}, for a caravan bound for a stop: goods of the stop's own
+     * type come first, goods that need a network need enough linked villages, and every extra type in the
+     * network adds a good (up to four).
+     */
+    public List<MerchantOffer> stock(ServerLevel level, RandomSource random, com.chroniclecaravans.world.StopContext ctx) {
         Random r = new Random(random.nextLong());
         List<Good> chosen = new ArrayList<>();
-        List<Good> regional = pick(goods, goods.length, r);
+        Good[] stockGoods = java.util.Arrays.stream(goods()).filter(g -> allowed(g, ctx)).toArray(Good[]::new);
+        List<Good> regional = pick(stockGoods, stockGoods.length, r);
+        if (ctx != null && ctx.type() != null) {
+            regional.sort((a, b) -> Boolean.compare(isOwn(b, ctx), isOwn(a, ctx)));
+        }
+        int bonus = ctx == null ? 0 : Math.min(4, Math.max(0, ctx.size() - 1));
         // At least three goods anyone can buy, then the rest
         List<Good> basic = new ArrayList<>(), rest = new ArrayList<>();
         for (Good g : regional) (g.level == 0 ? basic : rest).add(g);
         chosen.addAll(basic.subList(0, Math.min(3, basic.size())));
-        chosen.addAll(rest.subList(0, Math.min(5, rest.size())));
-        chosen.addAll(pick(SUPPLIES, 2, r));
+        chosen.addAll(rest.subList(0, Math.min(5 + bonus, rest.size())));
+        chosen.addAll(pick(GoodsConfig.merge(null, GoodsConfig.Pool.SUPPLIES, SUPPLIES), 2, r));
         chosen.add(sell(0, 5, ChronicleCaravans.ATLAS.get(), 1));
-        chosen.addAll(pick(wants, 3, r));
-        List<Good> rare = pick(treasures, 1, r);
+        chosen.addAll(pick(wants(), 3, r));
+        List<Good> rare = pick(treasures(), 1, r);
         Good extra = pick(TREASURES, 2, r).stream().filter(g -> rare.stream().noneMatch(x -> x.item == g.item && java.util.Objects.equals(x.ench, g.ench))).findFirst().orElse(null);
         if (extra != null) rare.add(extra);
         chosen.addAll(rare);
@@ -279,17 +324,22 @@ public enum Region {
         return out;
     }
 
+    private static boolean isOwn(Good g, com.chroniclecaravans.world.StopContext ctx) {
+        GoodsConfig.Meta m = GoodsConfig.metaOf(g);
+        return m != null && m.type() == ctx.type();
+    }
+
     /** The goods this region's caravans ask for. */
     public List<Item> wantedItems() {
         List<Item> out = new ArrayList<>();
-        for (Good g : wants) out.add(g.costItem);
+        for (Good g : wants()) out.add(g.costItem);
         return out;
     }
 
     /** The ordinary goods this region sells (no barter, no treasure). */
     public List<Item> soldItems() {
         List<Item> out = new ArrayList<>();
-        for (Good g : goods) if (g.kind == KIND_BUY && g.emeralds == 0 && g.count > 0) out.add(g.item);
+        for (Good g : goods()) if (g.kind == KIND_BUY && g.emeralds == 0 && g.count > 0) out.add(g.item);
         return out;
     }
 

@@ -87,6 +87,34 @@ public final class Logistics {
         return out;
     }
 
+    /**
+     * The trading standing of a stop: its type (decided on first use: coast means harbor, else by position) and
+     * the types of every linked stop with the same owner (or without one).
+     */
+    public static StopContext contextOf(ServerLevel level, CaravanData data, BlockPos pos) {
+        CaravanData.Stop st = data.stop(pos);
+        if (st == null) return StopContext.NONE;
+        resolveType(level, data, st);
+        java.util.EnumSet<VillageType> types = java.util.EnumSet.of(st.type);
+        int linked = 0;
+        for (BlockPos p : reachable(data, pos).keySet()) {
+            CaravanData.Stop o = data.stop(p);
+            if (o == null) continue;
+            boolean mine = o.owner == null || st.owner == null || o.owner.equals(st.owner);
+            if (!mine) continue;
+            resolveType(level, data, o);
+            types.add(o.type);
+            linked++;
+        }
+        return new StopContext(st.type, types, linked);
+    }
+
+    public static void resolveType(ServerLevel level, CaravanData data, CaravanData.Stop s) {
+        if (s.type != null) return;
+        s.type = com.chroniclecaravans.Region.at(level, s.pos) == com.chroniclecaravans.Region.COAST ? VillageType.HARBOR : VillageType.fromPos(s.pos);
+        data.setDirty();
+    }
+
     /** Freight price: one emerald, plus one per leg. */
     public static int fee(int hops) {
         return 1 + Math.max(1, hops);

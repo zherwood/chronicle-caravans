@@ -56,6 +56,16 @@ public final class CaravanCommands {
                                 .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(Region.values()).map(Region::key), b))
                                 .executes(c -> summon(c, Region.byName(StringArgumentType.getString(c, "region"))))))
                 .then(Commands.literal("ambush").requires(OPS).executes(CaravanCommands::ambush))
+                .then(Commands.literal("reloadgoods").requires(OPS).executes(c -> {
+                    int n = com.chroniclecaravans.GoodsConfig.reload();
+                    c.getSource().sendSuccess(() -> Component.translatable("msg.chroniclecaravans.goods_reloaded", n).withStyle(ChatFormatting.GREEN), false);
+                    return n;
+                }))
+                .then(Commands.literal("type").requires(OPS)
+                        .executes(c -> villageType(c, null))
+                        .then(Commands.argument("type", StringArgumentType.word())
+                                .suggests((c, b) -> SharedSuggestionProvider.suggest(java.util.Arrays.stream(com.chroniclecaravans.world.VillageType.values()).map(com.chroniclecaravans.world.VillageType::key), b))
+                                .executes(c -> villageType(c, StringArgumentType.getString(c, "type")))))
                 .then(Commands.literal("atlas").requires(OPS).executes(c -> {
                     AtlasItem.open(c.getSource().getPlayerOrException());
                     return 1;
@@ -230,5 +240,29 @@ public final class CaravanCommands {
         c.getSource().sendSuccess(() -> Component.translatable("msg.chroniclecaravans.rep_set", target.getDisplayName(), value,
                 Guild.describe(value, data.skills(target.getUUID()))), true);
         return value;
+    }
+
+    /** Shows, or sets, the village type of the stop nearest to the player. */
+    private static int villageType(com.mojang.brigadier.context.CommandContext<CommandSourceStack> c, String key) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        net.minecraft.server.level.ServerPlayer p = c.getSource().getPlayerOrException();
+        net.minecraft.server.level.ServerLevel level = p.serverLevel();
+        com.chroniclecaravans.world.CaravanData data = com.chroniclecaravans.world.CaravanData.get(level);
+        com.chroniclecaravans.world.CaravanData.Stop s = data.nearestStop(p.blockPosition(), 64, java.util.List.of());
+        if (s == null) {
+            c.getSource().sendFailure(Component.translatable("msg.chroniclecaravans.type_none"));
+            return 0;
+        }
+        if (key != null) {
+            com.chroniclecaravans.world.VillageType t = com.chroniclecaravans.world.VillageType.byKey(key);
+            if (t == null) {
+                c.getSource().sendFailure(Component.translatable("msg.chroniclecaravans.type_unknown", key));
+                return 0;
+            }
+            s.type = t;
+            data.setDirty();
+        }
+        com.chroniclecaravans.world.StopContext ctx = com.chroniclecaravans.world.Logistics.contextOf(level, data, s.pos);
+        c.getSource().sendSuccess(() -> Component.translatable("msg.chroniclecaravans.type_info", s.displayName(), ctx.type().key(), ctx.size(), ctx.linked()).withStyle(ChatFormatting.GREEN), false);
+        return 1;
     }
 }

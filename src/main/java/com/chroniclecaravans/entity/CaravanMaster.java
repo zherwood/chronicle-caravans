@@ -272,7 +272,12 @@ public class CaravanMaster extends WanderingTrader {
     protected void updateTrades() {
         if (!(level() instanceof ServerLevel level)) return;
     //#endif
-        this.offers.addAll(region.stock(level, this.random));
+        com.chroniclecaravans.world.StopContext ctx = null;
+        if (target != null) {
+            com.chroniclecaravans.world.CaravanData cd = com.chroniclecaravans.world.CaravanData.get(level);
+            if (cd.stop(target) != null) ctx = com.chroniclecaravans.world.Logistics.contextOf(level, cd, target);
+        }
+        this.offers.addAll(region.stock(level, this.random, ctx));
     }
 
     /** Every offer of the caravan (server side), whoever looks. */

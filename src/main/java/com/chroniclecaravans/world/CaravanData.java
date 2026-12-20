@@ -62,6 +62,8 @@ public class CaravanData extends SavedData {
         public boolean hired;
         /** Relay tier (relay charters): how many caravans the milestone takes at once, with enough hitching posts. */
         public int tier = 1;
+        /** What the stop is known for (null: not decided yet). */
+        public VillageType type;
 
         Stop(BlockPos pos) {
             this.pos = pos;
@@ -522,6 +524,7 @@ public class CaravanData extends SavedData {
             s.village = Nbt.getBoolean(t, "Village");
             s.hired = Nbt.getBoolean(t, "Hired");
             s.tier = Math.max(1, Nbt.getInt(t, "Tier"));
+            s.type = VillageType.byKey(Nbt.getString(t, "VType"));
             d.stops.put(s.pos, s);
         }
         list = Nbt.getList(tag, "Inns");
@@ -630,6 +633,7 @@ public class CaravanData extends SavedData {
             if (s.village) t.putBoolean("Village", true);
             if (s.hired) t.putBoolean("Hired", true);
             if (s.tier > 1) t.putInt("Tier", s.tier);
+            if (s.type != null) t.putString("VType", s.type.key());
             list.add(t);
         }
         tag.put("Stops", list);
