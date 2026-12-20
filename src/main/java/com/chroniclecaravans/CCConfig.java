@@ -34,6 +34,9 @@ public final class CCConfig {
     public static final ModConfigSpec.IntValue LINK_RANGE = B
             .comment("Two milestones closer than this (in blocks) are linked: caravans travel from one to the other.")
             .defineInRange("milestoneLinkRange", 320, 32, 2048);
+    public static final ModConfigSpec.IntValue SEA_RANGE = B
+            .comment("Two harbor stops closer than this (in blocks) are linked by sea: they share a trade network and count as a built road, so ferries and ships can join islands and coasts.")
+            .defineInRange("harborLinkRange", 960, 32, 4096);
     public static final ModConfigSpec.IntValue CALL_COOLDOWN = B
             .comment("Cooldown after hiring a caravan with an emerald block, in seconds.")
             .defineInRange("hireCooldownSeconds", 600, 0, 86400);
