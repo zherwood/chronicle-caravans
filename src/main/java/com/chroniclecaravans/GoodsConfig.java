@@ -48,7 +48,7 @@ public final class GoodsConfig {
     private static boolean replaceDefaults;
     private static final Map<String, List<Good>> EXTRA = new HashMap<>();
     /** Extra conditions of a good: the type of village that stocks it and the size of network it needs. */
-    public record Meta(com.chroniclecaravans.world.VillageType type, boolean linked, int net, int roads) {}
+    public record Meta(com.chroniclecaravans.world.VillageType type, boolean linked, int net) {}
     private static final Map<Good, Meta> META = new java.util.IdentityHashMap<>();
 
     public static synchronized Meta metaOf(Good g) {
@@ -144,8 +144,7 @@ public final class GoodsConfig {
         com.chroniclecaravans.world.VillageType vt = com.chroniclecaravans.world.VillageType.byKey(str(o, "type", ""));
         int net = num(o, "net", 0, 0, 6);
         boolean linkedType = o.has("linked") && o.get("linked").getAsBoolean();
-        int roads = num(o, "roads", 0, 0, 20);
-        if (vt != null || net > 0 || roads > 0) META.put(g, new Meta(vt, linkedType, net, roads));
+        if (vt != null || net > 0) META.put(g, new Meta(vt, linkedType, net));
         EXTRA.computeIfAbsent(key(pool, region), k -> new ArrayList<>()).add(g);
         return true;
     }

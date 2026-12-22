@@ -1590,35 +1590,6 @@ public class CaravanMaster extends WanderingTrader {
 
     // ------------------------------------------------------------------ ambush
 
-    /**
-     * How risky the spot is: a built road is much safer, open country is worse, and a military village
-     * within reach keeps bandits away.
-     */
-    private double roadRisk(ServerLevel level) {
-        com.chroniclecaravans.world.CaravanData cd = com.chroniclecaravans.world.CaravanData.get(level);
-        double best = Double.MAX_VALUE;
-        boolean built = false;
-        double px = getX(), pz = getZ();
-        for (com.chroniclecaravans.world.CaravanData.Route r : cd.routes()) {
-            double ax = r.a.getX(), az = r.a.getZ(), bx = r.b.getX(), bz = r.b.getZ();
-            double dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
-            double t = len2 == 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / len2));
-            double d = Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
-            if (d < best) {
-                best = d;
-                built = r.built;
-            }
-        }
-        double mult = best > 24 ? 1.5 : (built ? 0.4 : 1.0);
-        for (com.chroniclecaravans.world.CaravanData.Stop s : cd.stops()) {
-            if (s.type == com.chroniclecaravans.world.VillageType.MILITARY && s.pos.distSqr(blockPosition()) < 96.0 * 96.0) {
-                mult *= 0.6;
-                break;
-            }
-        }
-        return mult;
-    }
-
     private void maybeAmbush(ServerLevel level) {
         if (ambushDone || ambushActive || state == State.LEAVING || state == State.LODGING || park != PARK_NONE || !CCConfig.AMBUSH_ENABLED.get()) return;
         // Bandits keep out of sight of a town's watchtower
@@ -1626,7 +1597,7 @@ public class CaravanMaster extends WanderingTrader {
         if (level.getDifficulty() == Difficulty.PEACEFUL || lifeTicks < 600) return;
         if (level.getNearestPlayer(this, 48) == null) return;
         // Bandits like the dark, and stay away from an escort
-        double chance = CCConfig.AMBUSH_CHANCE.get() * (Compat.isNight(level) ? 2.0 : 1.0) * (escortTicks > 0 ? 0.5 : 1.0) * roadRisk(level);
+        double chance = CCConfig.AMBUSH_CHANCE.get() * (Compat.isNight(level) ? 2.0 : 1.0) * (escortTicks > 0 ? 0.5 : 1.0);
         if (random.nextDouble() < chance) startAmbush(level);
     }
 
