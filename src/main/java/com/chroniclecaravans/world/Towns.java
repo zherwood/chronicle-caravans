@@ -253,6 +253,44 @@ public final class Towns {
         // A town with all its works done grows when it is prosperous enough
         if (t.level < MAX_LEVEL && t.allDone() && t.prosperity >= threshold(t.level + 1)) levelUp(level, data, t, stop);
         if (now % 200 == 0) keepMayor(level, data, t, now);
+        if (now % 6000 == 0) keepPeople(level, data, t, now);
+    }
+
+    /**
+     * A villager moves into the town, with the job its profession suggests (a mining town gets masons and
+     * toolsmiths...). A villager with experience keeps its job without a workstation.
+     */
+    static boolean spawnVillager(ServerLevel level, CaravanData data, Town t, BlockPos at, double dx) {
+        net.minecraft.world.entity.npc.Villager v = Compat.create(EntityType.VILLAGER, level);
+        if (v == null) return false;
+        v.moveTo(at.getX() + 0.5 + dx, at.getY(), at.getZ() + 0.5, level.getRandom().nextFloat() * 360F, 0F);
+        v.setPersistenceRequired();
+        CaravanData.Stop stop = data.stop(t.pos);
+        if (stop != null) {
+            Logistics.resolveType(level, data, stop);
+            com.chroniclecaravans.frontier.Villages.assignJob(v, stop.type, level.getRandom());
+        }
+        level.addFreshEntity(v);
+        t.villagers++;
+        return true;
+    }
+
+    /** Settlers who arrive with the founding of a hamlet, and the villagers a town keeps (replacing lost ones). */
+    private static final int SETTLERS = 3;
+
+    static void keepPeople(ServerLevel level, CaravanData data, Town t, long now) {
+        if (!CCConfig.TOWN_VILLAGERS.get()) return;
+        int houses = 0;
+        BlockPos at = t.pos.above();
+        for (Town.Building b : t.buildings) {
+            if (b.state == Town.DONE && b.type == Buildings.Type.HOUSE) {
+                houses++;
+                at = Buildings.door(b.type, b.rot, b.origin);
+            }
+        }
+        int wanted = SETTLERS + 2 * houses;
+        if (residents(level, t) >= wanted) return;
+        if (spawnVillager(level, data, t, at, 0)) data.setDirty();
     }
 
     /** A prosperous relay becomes a hamlet. */
@@ -261,6 +299,7 @@ public final class Towns {
         t.founded = level.getGameTime();
         t.palette = Buildings.Palette.forTemperature(level.getBiome(t.pos).value().getBaseTemperature());
         planLevel(level, data, t);
+        if (CCConfig.TOWN_VILLAGERS.get()) for (int i = 0; i < SETTLERS; i++) spawnVillager(level, data, t, t.pos.above(), i * 0.7);
         data.setDirty();
         level.playSound(null, t.pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 1.0F, 1.0F);
         Component msg = Component.translatable("msg.chroniclecaravans.town_founded", stop.displayName()).withStyle(ChatFormatting.GOLD);
@@ -686,14 +725,7 @@ public final class Towns {
         switch (b.type) {
             case HOUSE -> {
                 if (CCConfig.TOWN_VILLAGERS.get()) {
-                    for (int i = 0; i < 2; i++) {
-                        Mob v = Compat.create(EntityType.VILLAGER, level);
-                        if (v == null) continue;
-                        v.moveTo(door.getX() + 0.5 + i * 0.6, door.getY(), door.getZ() + 0.5, level.getRandom().nextFloat() * 360F, 0F);
-                        v.setPersistenceRequired();
-                        level.addFreshEntity(v);
-                        t.villagers++;
-                    }
+                    for (int i = 0; i < 2; i++) spawnVillager(level, data, t, door, i * 0.6);
                 }
             }
             case TOWN_HALL -> spawnMayor(level, t, b);

@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.2.0
+
+The frontier module: villages as places with a profession, a bell and an owner. No other mod needed.
+
+- **The bell sets the village's profession**: farming, hunting, mining, military, merchant or harbor, rolled by dice weighted by biome (mountains lean mining, plains farming, coasts harbor, never absolute). Caravans stock goods by it. Ringing a bell shows it.
+- **Villagers belong to their bell**: farther than `tradeRadius` (48) from it they will not trade, and babies are only born within `breedRadius` (48) of a bell. Both can be switched off (`capTrading`, `capBreeding`).
+- **Bells are unbreakable** (`bellUnbreakable`), and cannot be placed freely: a **Founder Bell** (`/foundbell`, 64 emeralds) founds a new village. Only the team that placed it can pick it up and move the village.
+- **Claim a village**: sneak and right-click its bell (24 emeralds times the villages you will own, 3+ villagers, 128 blocks between villages). Right-click again to collect its profit, up to three hours' worth. The more claimed villages are linked within caravan range, the higher the trade tier and the better the pay; iron golems cut bandit raids. `/villages` lists yours. Parties share villages. Others cannot build or break near your village (`villageProtectRadius`).
+- **Caravans carry every profession of the villages linked to their stop**: goods are sorted by profession from the item itself (works for modded items), taken in turn from each linked profession, and every profession in the network adds more goods. A caravan linked to all six carries nearly everything.
+- **Maps to villages**: caravans sell maps (a red X) to the nearest known village of each profession the stop is not linked to; the price grows with distance. They can be used to find new villages to link.
+- **Ring the bell with an emerald block** in hand to call a caravan to that village (same cooldown as milestones).
+- **Guild level and roads count**: the guild level raises settlement rank (more villages allowed) and village pay (+3% per level); every built road between linked villages adds +6% (up to five). Collecting a village's profit earns guild standing.
+- **Professions**: farmer, hunter, miner, military, merchant, seafarer, outlaw (`/profession`; two at a time by default, `maxProfessions`). A profession pays villages better (merchants the most, growing with trade tier), gives the Hero of the Village discount from villagers of your trade (merchants: every villager), and a starter kit once. Swapping costs emeralds (`professionSwapCost`); `/professionreset` is for operators.
+- **Frontier Handbook**: a written book given on first join (`giveHandbook`) and by `/handbook`.
+- **Parties** (`/party create|invite|join|leave`): members share villages, settlement rank and pay. No other mod and no operator rights needed.
+- **The bell decides villagers' jobs** (`villageJobs`): every adult villager of a village takes one of its profession's jobs (mining village: masons, toolsmiths, armorers; farming: farmers, shepherds, butchers; merchant: librarians, cartographers, clerics; hunting: fletchers, leatherworkers, butchers; military: armorers, weaponsmiths, fletchers; harbor: fishermen, cartographers, leatherworkers). Workstation blocks can only pick among those jobs, and villagers who have gained experience keep theirs.
+- **Caravans are labeled by region and profession** ("Coastal Harbor Caravan", "Plains Farming Caravan"): each comes from a village of a profession weighted by its region, and its stock is that profession's goods plus its region's specialities plus every profession linked to the stop it is bound for.
+- **Caravan book shelf and special orders**: every caravan carries a few enchanted books at base price, a different selection each day (six on a caravan from a merchant village); a shelf book costs the dearest price a villager could ask for it (mending 38). `/caravanorder <book>` at a stop orders any other: the next caravan to restock there brings it at a markup (`specialOrderMarkup`, 1.5: mending 57). Villager trades stay random; this is the reliable way to get a particular book.
+- **Founder Bells bring settlers**: three villagers arrive with the bell (`founderSettlers`), with jobs that suit the village's profession, and the village replaces lost ones every five minutes.
+- **Merchant towns fill with villagers**: three settlers arrive when a hamlet is founded, two more with every house, and the town replaces lost villagers (one every five minutes). Their jobs suit the town's profession (a mining town gets masons and toolsmiths, a merchant town librarians and cartographers).
+- The vanilla wandering trader is turned off (`disableWanderingTrader`): caravans replace it. `/bellcheck` (operators) shows which bell a villager is bound to.
+
 ## 2.1.0
 
 Thanks to your comments on CurseForge:

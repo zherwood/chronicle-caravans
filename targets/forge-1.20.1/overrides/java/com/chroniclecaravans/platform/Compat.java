@@ -124,4 +124,25 @@ public final class Compat {
     public static ItemStack loadStack(Level level, CompoundTag tag) {
         return tag.isEmpty() ? ItemStack.EMPTY : ItemStack.of(tag);
     }
+
+    /** A filled map with a red X on {@code pos}, named {@code name}. */
+    public static ItemStack villageMap(ServerLevel level, BlockPos pos, Component name) {
+        ItemStack map = net.minecraft.world.item.MapItem.create(level, pos.getX(), pos.getZ(), (byte) 2, true, true);
+        net.minecraft.world.item.MapItem.renderBiomePreviewMap(level, map);
+        net.minecraft.world.level.saveddata.maps.MapItemSavedData.addTargetDecoration(map, pos, "+", net.minecraft.world.level.saveddata.maps.MapDecoration.Type.RED_X);
+        setName(map, name);
+        return map;
+    }
+
+    /** A signed book. */
+    public static ItemStack writtenBook(String title, String author, List<Component> pages) {
+        ItemStack book = new ItemStack(net.minecraft.world.item.Items.WRITTEN_BOOK);
+        CompoundTag tag = book.getOrCreateTag();
+        tag.putString("title", title);
+        tag.putString("author", author);
+        net.minecraft.nbt.ListTag list = new net.minecraft.nbt.ListTag();
+        for (Component c : pages) list.add(net.minecraft.nbt.StringTag.valueOf(Component.Serializer.toJson(c)));
+        tag.put("pages", list);
+        return book;
+    }
 }

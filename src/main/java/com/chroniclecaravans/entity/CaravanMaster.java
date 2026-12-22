@@ -88,6 +88,8 @@ public class CaravanMaster extends WanderingTrader {
     public static final int SAME_PLACE = 10;
 
     private Region region = Region.STEPPE;
+    /** The profession of the village this caravan comes from: its goods come first. Worked out once. */
+    private com.chroniclecaravans.world.VillageType origin;
     private State state = State.TRAVELING;
     private BlockPos target;
     /** While going to (or staying at) an inn: where the caravan was going before. */
@@ -184,14 +186,28 @@ public class CaravanMaster extends WanderingTrader {
     /** Called once, before the caravan is added to the world. */
     public void setup(Region region, BlockPos target) {
         this.region = region;
+        this.origin = region.originType(this.random);
         this.target = target;
         this.state = State.TRAVELING;
-        setCustomName(region.caravanName());
+        setCustomName(label());
         setDespawnDelay(6000);
     }
 
     public Region region() {
         return region;
+    }
+
+    /** The profession of the caravan's home village; old caravans get one worked out from their region and identity. */
+    public com.chroniclecaravans.world.VillageType origin() {
+        if (origin == null) origin = region.originType(net.minecraft.util.RandomSource.create(getUUID().getLeastSignificantBits()));
+        return origin;
+    }
+
+    /** "Coastal Harbor Caravan": the region it comes from and the profession of its village. */
+    public net.minecraft.network.chat.MutableComponent label() {
+        return Component.translatable("caravan.chroniclecaravans.label",
+                Component.translatable("caravan.chroniclecaravans.adj." + region.key()),
+                Component.translatable("village.chroniclecaravans.kind." + origin().key()));
     }
 
     public State state() {
@@ -277,7 +293,14 @@ public class CaravanMaster extends WanderingTrader {
             com.chroniclecaravans.world.CaravanData cd = com.chroniclecaravans.world.CaravanData.get(level);
             if (cd.stop(target) != null) ctx = com.chroniclecaravans.world.Logistics.contextOf(level, cd, target);
         }
+        // The caravan carries the goods of its home village's profession first, then those of every
+        // profession linked to the stop it is bound for.
+        java.util.Set<com.chroniclecaravans.world.VillageType> net = java.util.EnumSet.of(origin());
+        if (ctx != null) net.addAll(ctx.network());
+        ctx = new com.chroniclecaravans.world.StopContext(origin(), net, ctx == null ? 1 : ctx.linked(), ctx == null ? 0 : ctx.roads());
         this.offers.addAll(region.stock(level, this.random, ctx));
+        if (target != null) this.offers.addAll(com.chroniclecaravans.frontier.VillageMaps.offers(level, target, ctx));
+        this.offers.addAll(com.chroniclecaravans.frontier.Catalog.offers(level, getUUID(), origin(), target));
     }
 
     /** Every offer of the caravan (server side), whoever looks. */
@@ -291,7 +314,7 @@ public class CaravanMaster extends WanderingTrader {
         if (held.is(Items.VILLAGER_SPAWN_EGG) || !isAlive() || isBaby()) return InteractionResult.PASS;
         if (isSleeping()) {
             if (!level().isClientSide && player instanceof ServerPlayer sp) {
-                sp.displayClientMessage(Component.translatable("msg.chroniclecaravans.asleep", region.caravanName().withStyle(region.color)), true);
+                sp.displayClientMessage(Component.translatable("msg.chroniclecaravans.asleep", label().withStyle(region.color)), true);
             }
             return InteractionResult.sidedSuccess(level().isClientSide);
         }
@@ -435,7 +458,7 @@ public class CaravanMaster extends WanderingTrader {
         leaveTicks = 0;
         visited.remove(stop);
         CaravanData.Stop s = CaravanData.get(level).stop(stop);
-        if (s != null) announce(level, Component.translatable("msg.chroniclecaravans.departs", region.caravanName().withStyle(region.color), s.displayName()), s.owner);
+        if (s != null) announce(level, Component.translatable("msg.chroniclecaravans.departs", label().withStyle(region.color), s.displayName()), s.owner);
     }
 
     /** Free for another job: on the road between two stops, about to leave a stop, or leaving the area. */
@@ -498,7 +521,7 @@ public class CaravanMaster extends WanderingTrader {
         toInn = true;
         state = State.TRAVELING;
         parkFailed = false;
-        announce(level, Component.translatable("msg.chroniclecaravans.to_inn", region.caravanName().withStyle(region.color), inn.displayName()), inn.owner);
+        announce(level, Component.translatable("msg.chroniclecaravans.to_inn", label().withStyle(region.color), inn.displayName()), inn.owner);
     }
 
     private void arriveAtInn(ServerLevel level) {
@@ -508,7 +531,7 @@ public class CaravanMaster extends WanderingTrader {
         CaravanData data = CaravanData.get(level);
         CaravanData.Inn inn = data.inn(target);
         level.playSound(null, blockPosition(), SoundEvents.WANDERING_TRADER_REAPPEARED, SoundSource.NEUTRAL, 1.0F, 0.9F);
-        if (inn != null) announce(level, Component.translatable("msg.chroniclecaravans.lodging", region.caravanName().withStyle(region.color), inn.displayName()), inn.owner);
+        if (inn != null) announce(level, Component.translatable("msg.chroniclecaravans.lodging", label().withStyle(region.color), inn.displayName()), inn.owner);
     }
 
     /** Morning: the caravan pays the innkeeper, restocks and goes on. */
@@ -543,7 +566,7 @@ public class CaravanMaster extends WanderingTrader {
         getNavigation().stop();
         campfire = placeCampfire(level);
         announce(level, Component.translatable(reason == CAMP_STORM ? "msg.chroniclecaravans.camp_storm" : "msg.chroniclecaravans.camp_night",
-                region.caravanName().withStyle(region.color)), null);
+                label().withStyle(region.color)), null);
     }
 
     /** A campfire beside the road (on solid ground, never on top of anything). */
@@ -1066,7 +1089,7 @@ public class CaravanMaster extends WanderingTrader {
         escortTicks -= 20;
         if (escortTicks <= 0) {
             dismissGuards(level);
-            announce(level, Component.translatable("msg.chroniclecaravans.escort_over", region.caravanName().withStyle(region.color)), escortBuyer);
+            announce(level, Component.translatable("msg.chroniclecaravans.escort_over", label().withStyle(region.color)), escortBuyer);
         }
     }
 
@@ -1311,7 +1334,7 @@ public class CaravanMaster extends WanderingTrader {
         stop.lastServed = now;
         stop.hired = false;
         data.setDirty();
-        Component msg = Component.translatable("msg.chroniclecaravans.arrived", region.caravanName().withStyle(region.color), stop.displayName());
+        Component msg = Component.translatable("msg.chroniclecaravans.arrived", label().withStyle(region.color), stop.displayName());
         announce(level, msg, stop.owner);
         if (stop.owner != null) {
             data.addXp(level.getServer(), stop.owner, 2, "reason.chroniclecaravans.host");
@@ -1373,8 +1396,8 @@ public class CaravanMaster extends WanderingTrader {
         if (here != null && CCConfig.FREIGHT.get()) Logistics.load(level, this, here, next.pos);
         target = next.pos;
         state = State.TRAVELING;
-        if (cargo.isEmpty()) announce(level, Component.translatable("msg.chroniclecaravans.departs", region.caravanName().withStyle(region.color), next.displayName()), null);
-        else announce(level, Component.translatable("msg.chroniclecaravans.departs_cargo", region.caravanName().withStyle(region.color), next.displayName(), cargo.size()), null);
+        if (cargo.isEmpty()) announce(level, Component.translatable("msg.chroniclecaravans.departs", label().withStyle(region.color), next.displayName()), null);
+        else announce(level, Component.translatable("msg.chroniclecaravans.departs_cargo", label().withStyle(region.color), next.displayName(), cargo.size()), null);
         showCargo(level);
     }
 
@@ -1395,7 +1418,7 @@ public class CaravanMaster extends WanderingTrader {
         BlockPos probe = new BlockPos(x, getBlockY(), z);
         int y = level.isLoaded(probe) ? level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z) : getBlockY();
         target = new BlockPos(x, y, z);
-        announce(level, Component.translatable("msg.chroniclecaravans.leaves", region.caravanName().withStyle(region.color)), null);
+        announce(level, Component.translatable("msg.chroniclecaravans.leaves", label().withStyle(region.color)), null);
     }
 
     public void vanish(ServerLevel level) {
@@ -1590,6 +1613,35 @@ public class CaravanMaster extends WanderingTrader {
 
     // ------------------------------------------------------------------ ambush
 
+    /**
+     * How risky the spot is: a built road is much safer, open country is worse, and a military village
+     * within reach keeps bandits away.
+     */
+    private double roadRisk(ServerLevel level) {
+        com.chroniclecaravans.world.CaravanData cd = com.chroniclecaravans.world.CaravanData.get(level);
+        double best = Double.MAX_VALUE;
+        boolean built = false;
+        double px = getX(), pz = getZ();
+        for (com.chroniclecaravans.world.CaravanData.Route r : cd.routes()) {
+            double ax = r.a.getX(), az = r.a.getZ(), bx = r.b.getX(), bz = r.b.getZ();
+            double dx = bx - ax, dz = bz - az, len2 = dx * dx + dz * dz;
+            double t = len2 == 0 ? 0 : Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / len2));
+            double d = Math.hypot(px - (ax + t * dx), pz - (az + t * dz));
+            if (d < best) {
+                best = d;
+                built = r.built;
+            }
+        }
+        double mult = best > 24 ? 1.5 : (built ? 0.4 : 1.0);
+        for (com.chroniclecaravans.world.CaravanData.Stop s : cd.stops()) {
+            if (s.type == com.chroniclecaravans.world.VillageType.MILITARY && s.pos.distSqr(blockPosition()) < 96.0 * 96.0) {
+                mult *= 0.6;
+                break;
+            }
+        }
+        return mult;
+    }
+
     private void maybeAmbush(ServerLevel level) {
         if (ambushDone || ambushActive || state == State.LEAVING || state == State.LODGING || park != PARK_NONE || !CCConfig.AMBUSH_ENABLED.get()) return;
         // Bandits keep out of sight of a town's watchtower
@@ -1597,7 +1649,7 @@ public class CaravanMaster extends WanderingTrader {
         if (level.getDifficulty() == Difficulty.PEACEFUL || lifeTicks < 600) return;
         if (level.getNearestPlayer(this, 48) == null) return;
         // Bandits like the dark, and stay away from an escort
-        double chance = CCConfig.AMBUSH_CHANCE.get() * (Compat.isNight(level) ? 2.0 : 1.0) * (escortTicks > 0 ? 0.5 : 1.0);
+        double chance = CCConfig.AMBUSH_CHANCE.get() * (Compat.isNight(level) ? 2.0 : 1.0) * (escortTicks > 0 ? 0.5 : 1.0) * roadRisk(level);
         if (random.nextDouble() < chance) startAmbush(level);
     }
 
@@ -1628,7 +1680,7 @@ public class CaravanMaster extends WanderingTrader {
         ambushDone = true;
         ambushTicks = 0;
         level.playSound(null, getX(), getY(), getZ(), Compat.raidHorn(), SoundSource.HOSTILE, 24.0F, 1.0F);
-        announce(level, Component.translatable("msg.chroniclecaravans.ambush", region.caravanName().withStyle(region.color)).withStyle(ChatFormatting.RED), null);
+        announce(level, Component.translatable("msg.chroniclecaravans.ambush", label().withStyle(region.color)).withStyle(ChatFormatting.RED), null);
         return raiders.size();
     }
 
@@ -1644,10 +1696,10 @@ public class CaravanMaster extends WanderingTrader {
         raiders.clear();
         if (alive > 0) return;
         if (defenders.isEmpty()) {
-            announce(level, Component.translatable("msg.chroniclecaravans.repelled", region.caravanName().withStyle(region.color)), null);
+            announce(level, Component.translatable("msg.chroniclecaravans.repelled", label().withStyle(region.color)), null);
             return;
         }
-        announce(level, Component.translatable("msg.chroniclecaravans.saved", region.caravanName().withStyle(region.color)).withStyle(ChatFormatting.GREEN), null);
+        announce(level, Component.translatable("msg.chroniclecaravans.saved", label().withStyle(region.color)).withStyle(ChatFormatting.GREEN), null);
         playCelebrateSound();
         //#if mc26
         //$$ spawnAtLocation(level, new ItemStack(Items.EMERALD, 3 + random.nextInt(4)));
@@ -1693,7 +1745,7 @@ public class CaravanMaster extends WanderingTrader {
             // The cargo falls on the road
             Logistics.spill(level, blockPosition(), cargo);
             CaravanData.get(level).forget(getUUID());
-            announce(level, Component.translatable("msg.chroniclecaravans.lost", region.caravanName().withStyle(region.color)).withStyle(ChatFormatting.DARK_RED), null);
+            announce(level, Component.translatable("msg.chroniclecaravans.lost", label().withStyle(region.color)).withStyle(ChatFormatting.DARK_RED), null);
             if (source.getEntity() instanceof ServerPlayer p && !p.isCreative()) {
                 CaravanData.get(level).addXp(p, -40, "reason.chroniclecaravans.murder");
             }
@@ -1732,6 +1784,7 @@ public class CaravanMaster extends WanderingTrader {
 
     private void writeCaravan(CompoundTag tag) {
         tag.putString("CaravanRegion", region.name());
+        tag.putString("CaravanOrigin", origin().key());
         tag.putString("CaravanState", state.name());
         if (target != null) tag.putLong("CaravanTarget", target.asLong());
         if (resumeTarget != null) tag.putLong("ResumeTarget", resumeTarget.asLong());
@@ -1780,6 +1833,7 @@ public class CaravanMaster extends WanderingTrader {
 
     private void readCaravan(CompoundTag tag) {
         region = Region.byName(Nbt.getString(tag, "CaravanRegion"));
+        origin = com.chroniclecaravans.world.VillageType.byKey(Nbt.getString(tag, "CaravanOrigin"));
         try {
             state = State.valueOf(Nbt.getString(tag, "CaravanState"));
         } catch (IllegalArgumentException e) {

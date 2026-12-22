@@ -34,6 +34,13 @@ import com.chroniclecaravans.platform.Nbt;
  * built routes, the caravans on the roads, and each player's standing with the guilds.
  */
 public class CaravanData extends SavedData {
+    /** Village ownership data of the frontier module (see com.chroniclecaravans.frontier). */
+    private CompoundTag frontier = new CompoundTag();
+
+    public CompoundTag frontier() {
+        return frontier;
+    }
+
     private static final String NAME = "chroniclecaravans";
     //#if mc26
     //$$ private static final net.minecraft.world.level.saveddata.SavedDataType<CaravanData> TYPE = new net.minecraft.world.level.saveddata.SavedDataType<>(
@@ -511,6 +518,7 @@ public class CaravanData extends SavedData {
     private static CaravanData load(CompoundTag tag, HolderLookup.Provider registries) {
     //#endif
         CaravanData d = new CaravanData();
+        d.frontier = Nbt.getCompound(tag, "Frontier");
         ListTag list = Nbt.getList(tag, "Stops");
         for (int i = 0; i < list.size(); i++) {
             CompoundTag t = Nbt.at(list, i);
@@ -636,6 +644,7 @@ public class CaravanData extends SavedData {
             if (s.type != null) t.putString("VType", s.type.key());
             list.add(t);
         }
+        tag.put("Frontier", frontier);
         tag.put("Stops", list);
         list = new ListTag();
         for (Inn inn : inns.values()) {

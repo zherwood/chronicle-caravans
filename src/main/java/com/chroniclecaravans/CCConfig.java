@@ -116,7 +116,8 @@ public final class CCConfig {
             .comment("Blocks the town's builders lay per second.")
             .defineInRange("townBuildSpeed", 8, 1, 400);
     public static final ModConfigSpec.BooleanValue TOWN_VILLAGERS = B
-            .comment("Villagers move into the town's houses.")
+            .comment("Villagers move into the town: three settlers when it is founded, two per house, with jobs that suit the town's profession.",
+                    "A town also replaces villagers it loses (one every five minutes).")
             .define("townVillagers", true);
     public static final ModConfigSpec.IntValue TOWN_RADIUS = B
             .comment("How far from its milestone a town lays out its plots, in blocks.")
@@ -125,6 +126,74 @@ public final class CCConfig {
             .comment("Buildings the towns never build, separated by commas (town_hall, stall, house, well, warehouse, inn, stable,",
                     "watchtower). They count as built for the town's growth but bring nothing. Owners can also skip a building in the town's ledger.")
             .define("townDisabledBuildings", "");
+
+    // ---------------------------------------------------------------- frontier: bells, villages, income
+    public static final ModConfigSpec.BooleanValue BELL_UNBREAKABLE = B
+            .comment("Village bells cannot be broken or placed freely. A Founder Bell (/foundbell) founds a new village, and only the team that placed it can pick it up again.",
+                    "false = vanilla bells.")
+            .define("bellUnbreakable", true);
+    public static final ModConfigSpec.BooleanValue CAP_TRADING = B
+            .comment("Villagers farther than tradeRadius from their village bell close the trade window.")
+            .define("capTrading", true);
+    public static final ModConfigSpec.IntValue TRADE_RADIUS = B
+            .comment("How far from its bell a villager still trades, in blocks.")
+            .defineInRange("tradeRadius", 48, 8, 256);
+    public static final ModConfigSpec.BooleanValue CAP_BREEDING = B
+            .comment("Baby villagers are only born within breedRadius blocks of a village bell.")
+            .define("capBreeding", true);
+    public static final ModConfigSpec.IntValue BREED_RADIUS = B
+            .comment("How far from a bell a baby villager may be born, in blocks.")
+            .defineInRange("breedRadius", 48, 8, 256);
+    public static final ModConfigSpec.BooleanValue DISABLE_TRADER = B
+            .comment("Turns the vanilla wandering trader off (gamerule doTraderSpawning): caravans replace it.")
+            .define("disableWanderingTrader", true);
+    public static final ModConfigSpec.IntValue FOUNDER_COST = B
+            .comment("Emeralds a Founder Bell costs (/foundbell). 0 = free.")
+            .defineInRange("founderBellCost", 64, 0, 4096);
+    public static final ModConfigSpec.IntValue FOUNDER_SETTLERS = B
+            .comment("Villagers that arrive when a Founder Bell is placed, and that the village keeps (one replacement every five minutes). They get jobs that suit the village's profession. 0 = none.")
+            .defineInRange("founderSettlers", 3, 0, 12);
+    public static final ModConfigSpec.BooleanValue VILLAGE_JOBS = B
+            .comment("The bell decides the jobs of the villagers of its village (a mining village has masons and toolsmiths...). Every adult villager gets one, and workstation blocks only pick among the village's own jobs.",
+                    "Villagers with trade experience keep the job they have. Workstations are still needed for villagers to restock.")
+            .define("villageJobs", true);
+    public static final ModConfigSpec.DoubleValue ORDER_MARKUP = B
+            .comment("Price multiplier of a book ordered with /caravanorder instead of waiting for it to be on the caravans' shelf (mending 38 -> 57 at 1.5).")
+            .defineInRange("specialOrderMarkup", 1.5, 1.0, 4.0);
+    public static final ModConfigSpec.IntValue ORDER_DAYS = B
+            .comment("How many days an order waits for a caravan to bring it.")
+            .defineInRange("specialOrderDays", 7, 1, 60);
+    public static final ModConfigSpec.IntValue CLAIM_COST = B
+            .comment("Emeralds to claim a village, times the number of villages you will own.")
+            .defineInRange("villageClaimCost", 24, 0, 4096);
+    public static final ModConfigSpec.IntValue PROTECT_RADIUS = B
+            .comment("Only the owning team may break or place blocks this close to a claimed village bell (operators excepted). 0 = off.")
+            .defineInRange("villageProtectRadius", 40, 0, 128);
+    public static final ModConfigSpec.BooleanValue VILLAGE_INCOME = B
+            .comment("Claimed villages pay emeralds (and goods) to their owners over time.")
+            .define("villageIncome", true);
+    public static final ModConfigSpec.DoubleValue INCOME_SCALE = B
+            .comment("Multiplier on all village income.")
+            .defineInRange("villageIncomeScale", 1.0, 0.0, 100.0);
+    public static final ModConfigSpec.DoubleValue RAID_CHANCE = B
+            .comment("Chance of a bandit raid per hour the profit waits, before defenders. 0 = no raids.")
+            .defineInRange("villageRaidChancePerHour", 0.12, 0.0, 1.0);
+
+    public static final ModConfigSpec.IntValue MAX_PROFESSIONS = B
+            .comment("How many professions a player can hold at once.")
+            .defineInRange("maxProfessions", 2, 1, 7);
+    public static final ModConfigSpec.IntValue SWAP_COST = B
+            .comment("Emeralds to swap one profession for another (joining a free slot is free).")
+            .defineInRange("professionSwapCost", 32, 0, 4096);
+    public static final ModConfigSpec.BooleanValue STARTER_KITS = B
+            .comment("A profession gives a starter kit (tools, food and a few emeralds), once per player and profession.")
+            .define("starterKits", true);
+    public static final ModConfigSpec.BooleanValue PROFESSION_DISCOUNT = B
+            .comment("A villager of your own trade gives you the Hero of the Village discount (merchants: every villager).")
+            .define("professionDiscount", true);
+    public static final ModConfigSpec.BooleanValue GIVE_HANDBOOK = B
+            .comment("Every player gets the Frontier Handbook the first time they join. /handbook gives a new copy.")
+            .define("giveHandbook", true);
 
     public static final ModConfigSpec SPEC = B.build();
 

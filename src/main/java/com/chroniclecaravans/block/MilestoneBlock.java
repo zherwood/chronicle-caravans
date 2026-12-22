@@ -428,7 +428,7 @@ public class MilestoneBlock extends Block {
     }
 
     /** An emerald block hires a caravan: the first free one comes (with a cooldown). */
-    private static void hire(ItemStack stack, Level level, BlockPos pos, Player player) {
+    public static void hire(ItemStack stack, Level level, BlockPos pos, Player player) {
         if (level instanceof ServerLevel server && player instanceof ServerPlayer p) {
             CaravanData data = CaravanData.get(server);
             CaravanData.Stop stop = data.stop(pos);

@@ -214,7 +214,7 @@ public final class CaravanCommands {
             return 0;
         }
         final CaravanMaster m = master;
-        c.getSource().sendSuccess(() -> Component.translatable("msg.chroniclecaravans.summoned", m.region().caravanName().withStyle(m.region().color),
+        c.getSource().sendSuccess(() -> Component.translatable("msg.chroniclecaravans.summoned", m.label().withStyle(m.region().color),
                 m.blockPosition().getX(), m.blockPosition().getY(), m.blockPosition().getZ()), true);
         return 1;
     }

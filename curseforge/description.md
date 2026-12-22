@@ -25,6 +25,14 @@ Place a second milestone, build a road between the two, and you have a **trade r
 - The wagon is **solid**, stays on the ground, and the train no longer jumps around when attacked.
 - Right-click the master or the wagon to open the **caravan interface**, a hand-drawn trader's ledger: Market (one click to buy, shift-click to buy all), Requests, Freight, Services and Guild.
 
+### ✦ Villages with a profession, bell and owner
+- **Every bell sets its village's profession**: farming, hunting, mining, military, merchant or harbor, weighted by biome (mountains lean mining) but never absolute.
+- **Villagers belong to their bell**: no trading beyond 48 blocks from it, no babies born away from a bell.
+- **Unbreakable bells and Founder Bells**: found a new village with `/foundbell`; only your party can pick the bell up to move the village.
+- **Own villages and earn from them**: claim a bell, collect emeralds and goods; linked villages raise the trade tier; variety, roads, golems, guild level and your **profession** add more. Bandits raid unguarded villages.
+- **Caravans carry what your network makes**: goods of every profession linked to a stop, maps to villages of other professions, and a ring of the bell with an emerald block calls a caravan.
+- Professions, parties and a written **Frontier Handbook** are built in. No other mod needed.
+
 ### ✦ A guide in the style of Create's Ponder
 Hold **[W]** over the Caravan Milestone, a Parcel, a Loading Dock, a Trading Post or a Relay Charter in your inventory: thirteen animated 3D scenes show how everything works, with text bubbles and a timeline. Turn the scene, zoom in, replay. Or type `/caravanguide`.
 

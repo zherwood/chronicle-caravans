@@ -220,6 +220,32 @@ public enum Region {
     }
 
     /** Name of a caravan from this region ("Dune Caravan"). */
+    /**
+     * The profession of the village a caravan of this region comes from, by dice weighted by the region
+     * (coast: mostly harbor, highlands: mostly mining...). Never absolute.
+     */
+    public com.chroniclecaravans.world.VillageType originType(net.minecraft.util.RandomSource r) {
+        com.chroniclecaravans.world.VillageType[] t = com.chroniclecaravans.world.VillageType.values();   // farm, hunt, mine, military, merchant, harbor
+        int[] w = switch (this) {
+            case DUNES -> new int[] {1, 1, 3, 1, 3, 0};
+            case FROST -> new int[] {1, 4, 2, 2, 1, 0};
+            case JUNGLE -> new int[] {3, 3, 1, 0, 1, 1};
+            case HIGHLANDS -> new int[] {1, 2, 6, 2, 1, 0};
+            case COAST -> new int[] {1, 1, 0, 1, 2, 6};
+            case MARSH -> new int[] {3, 2, 0, 0, 1, 2};
+            case WOODS -> new int[] {2, 6, 1, 1, 1, 0};
+            case STEPPE -> new int[] {6, 1, 1, 2, 2, 0};
+        };
+        int total = 0;
+        for (int x : w) total += x;
+        int roll = r.nextInt(total);
+        for (int i = 0; i < w.length; i++) {
+            if (roll < w[i]) return t[i];
+            roll -= w[i];
+        }
+        return t[0];
+    }
+
     public MutableComponent caravanName() {
         return Component.translatable("caravan.chroniclecaravans." + key());
     }
@@ -258,6 +284,11 @@ public enum Region {
         return new ArrayList<>(list.subList(0, Math.min(n, list.size())));
     }
 
+    /** The offer of a good (null when its item does not exist in this version). */
+    public static MerchantOffer offerOf(ServerLevel level, Good g) {
+        return make(level, g);
+    }
+
     private static MerchantOffer make(ServerLevel level, Good g) {
         ItemStack result = g.ench != null ? Compat.enchantedBook(level, g.ench, g.enchLevel) : new ItemStack(g.item, g.count);
         if (result.isEmpty()) return null;
@@ -282,9 +313,15 @@ public enum Region {
     /** Whether a good with conditions may be stocked by a stop of this standing. */
     private static boolean allowed(Good g, com.chroniclecaravans.world.StopContext ctx) {
         GoodsConfig.Meta m = GoodsConfig.metaOf(g);
-        if (m == null) return true;
+        if (m == null) {
+            // no conditions in the goods file: the good belongs to the profession its item suggests,
+            // and a caravan carries every profession of the villages linked to its stop
+            if (ctx == null) return true;
+            com.chroniclecaravans.world.VillageType t = com.chroniclecaravans.frontier.GoodsTypes.of(g.item);
+            return t == null || ctx.network().contains(t);
+        }
         if (ctx == null) return false;
-        if (ctx.size() < m.net()) return false;
+        if (ctx.size() < m.net() || ctx.roads() < m.roads()) return false;
         if (m.type() == null) return true;
         return ctx.type() == m.type() || (m.linked() && ctx.network().contains(m.type()));
     }
@@ -300,9 +337,10 @@ public enum Region {
         Good[] stockGoods = java.util.Arrays.stream(goods()).filter(g -> allowed(g, ctx)).toArray(Good[]::new);
         List<Good> regional = pick(stockGoods, stockGoods.length, r);
         if (ctx != null && ctx.type() != null) {
-            regional.sort((a, b) -> Boolean.compare(isOwn(b, ctx), isOwn(a, ctx)));
+            regional = byProfession(regional, ctx);
         }
-        int bonus = ctx == null ? 0 : Math.min(4, Math.max(0, ctx.size() - 1));
+        // every profession in the network adds goods: a caravan linked to all six carries nearly everything
+        int bonus = ctx == null ? 0 : Math.min(4, Math.max(0, ctx.size() - 1)) + 2 * Math.max(0, ctx.network().size() - 1) + Math.min(2, ctx.roads() / 2);
         // At least three goods anyone can buy, then the rest
         List<Good> basic = new ArrayList<>(), rest = new ArrayList<>();
         for (Good g : regional) (g.level == 0 ? basic : rest).add(g);
@@ -320,6 +358,31 @@ public enum Region {
         for (Good g : chosen) {
             MerchantOffer o = make(level, g);
             if (o != null) out.add(o);
+        }
+        return out;
+    }
+
+    /** The goods taken in turn from each profession of the network (the stop's own first), then the general ones. */
+    private static List<Good> byProfession(List<Good> goods, com.chroniclecaravans.world.StopContext ctx) {
+        java.util.List<com.chroniclecaravans.world.VillageType> order = new ArrayList<>();
+        order.add(ctx.type());
+        for (com.chroniclecaravans.world.VillageType t : ctx.network()) if (t != ctx.type()) order.add(t);
+        order.add(null);
+        java.util.Map<com.chroniclecaravans.world.VillageType, java.util.ArrayDeque<Good>> groups = new java.util.HashMap<>();
+        for (Good g : goods) {
+            GoodsConfig.Meta m = GoodsConfig.metaOf(g);
+            com.chroniclecaravans.world.VillageType t = m != null ? m.type() : com.chroniclecaravans.frontier.GoodsTypes.of(g.item);
+            if (t != null && !order.contains(t)) t = null;
+            groups.computeIfAbsent(t, k -> new java.util.ArrayDeque<>()).add(g);
+        }
+        List<Good> out = new ArrayList<>();
+        boolean any = true;
+        while (any) {
+            any = false;
+            for (com.chroniclecaravans.world.VillageType t : order) {
+                java.util.ArrayDeque<Good> q = groups.get(t);
+                if (q != null && !q.isEmpty()) { out.add(q.poll()); any = true; }
+            }
         }
         return out;
     }

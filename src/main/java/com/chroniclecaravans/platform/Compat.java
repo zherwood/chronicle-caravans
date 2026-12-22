@@ -149,4 +149,22 @@ public final class Compat {
         if (tag.isEmpty()) return ItemStack.EMPTY;
         return ItemStack.parseOptional(level.registryAccess(), tag);
     }
+
+    /** A filled map with a red X on {@code pos}, named {@code name}. */
+    public static ItemStack villageMap(ServerLevel level, BlockPos pos, Component name) {
+        ItemStack map = net.minecraft.world.item.MapItem.create(level, pos.getX(), pos.getZ(), (byte) 2, true, true);
+        net.minecraft.world.item.MapItem.renderBiomePreviewMap(level, map);
+        net.minecraft.world.level.saveddata.maps.MapItemSavedData.addTargetDecoration(map, pos, "+", net.minecraft.world.level.saveddata.maps.MapDecorationTypes.RED_X);
+        setName(map, name);
+        return map;
+    }
+
+    /** A signed book. */
+    public static ItemStack writtenBook(String title, String author, List<Component> pages) {
+        ItemStack book = new ItemStack(net.minecraft.world.item.Items.WRITTEN_BOOK);
+        book.set(DataComponents.WRITTEN_BOOK_CONTENT, new net.minecraft.world.item.component.WrittenBookContent(
+                net.minecraft.server.network.Filterable.passThrough(title), author, 0,
+                pages.stream().map(net.minecraft.server.network.Filterable::passThrough).toList(), true));
+        return book;
+    }
 }

@@ -96,22 +96,39 @@ public final class Logistics {
         if (st == null) return StopContext.NONE;
         resolveType(level, data, st);
         java.util.EnumSet<VillageType> types = java.util.EnumSet.of(st.type);
-        int linked = 0;
-        for (BlockPos p : reachable(data, pos).keySet()) {
-            CaravanData.Stop o = data.stop(p);
-            if (o == null) continue;
-            boolean mine = o.owner == null || st.owner == null || o.owner.equals(st.owner);
-            if (!mine) continue;
-            resolveType(level, data, o);
-            types.add(o.type);
-            linked++;
+        // Walk the network: by road range, and by sea between harbors (a ferry link counts as a built road)
+        double land2 = (double) CCConfig.LINK_RANGE.get() * CCConfig.LINK_RANGE.get();
+        double sea2 = (double) CCConfig.SEA_RANGE.get() * CCConfig.SEA_RANGE.get();
+        java.util.Set<BlockPos> members = new java.util.HashSet<>();
+        java.util.ArrayDeque<CaravanData.Stop> queue = new java.util.ArrayDeque<>();
+        members.add(pos);
+        queue.add(st);
+        int seaLinks = 0;
+        java.util.List<CaravanData.Stop> all = nodes(data);
+        while (!queue.isEmpty()) {
+            CaravanData.Stop u = queue.poll();
+            for (CaravanData.Stop o : all) {
+                if (members.contains(o.pos)) continue;
+                boolean mine = o.owner == null || st.owner == null || o.owner.equals(st.owner);
+                if (!mine) continue;
+                resolveType(level, data, o);
+                double d = o.pos.distSqr(u.pos);
+                boolean sea = u.type == VillageType.HARBOR && o.type == VillageType.HARBOR && d <= sea2;
+                if (d > land2 && !sea) continue;
+                if (d > land2) seaLinks++;
+                members.add(o.pos);
+                types.add(o.type);
+                queue.add(o);
+            }
         }
-        return new StopContext(st.type, types, linked);
+        int roads = seaLinks;
+        for (CaravanData.Route r : data.routes()) if (r.built && members.contains(r.a) && members.contains(r.b)) roads++;
+        return new StopContext(st.type, types, members.size() - 1, roads);
     }
 
     public static void resolveType(ServerLevel level, CaravanData data, CaravanData.Stop s) {
         if (s.type != null) return;
-        s.type = com.chroniclecaravans.Region.at(level, s.pos) == com.chroniclecaravans.Region.COAST ? VillageType.HARBOR : VillageType.fromPos(s.pos);
+        s.type = VillageType.weighted(level.getBiome(s.pos).unwrapKey().map(k -> k.location().getPath()).orElse(""), s.pos);
         data.setDirty();
     }
 

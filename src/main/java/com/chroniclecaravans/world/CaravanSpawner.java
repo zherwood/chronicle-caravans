@@ -98,6 +98,7 @@ public final class CaravanSpawner {
     }
 
     private static void tickLevel(Level world) {
+        if (world instanceof ServerLevel any) com.chroniclecaravans.frontier.Frontier.tick(any);
         if (!(world instanceof ServerLevel level) || level.dimension() != Level.OVERWORLD) return;
         if (level.getGameTime() % 20 == 0) updateSignals(level);
         if (level.getGameTime() % 1200 == 0) Logistics.cleanDepots(level);
