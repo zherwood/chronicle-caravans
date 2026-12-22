@@ -157,6 +157,21 @@ public final class CCConfig {
             .comment("The bell decides the jobs of the villagers of its village (a mining village has masons and toolsmiths...). Every adult villager gets one, and workstation blocks only pick among the village's own jobs.",
                     "Villagers with trade experience keep the job they have. Workstations are still needed for villagers to restock.")
             .define("villageJobs", true);
+    public static final ModConfigSpec.BooleanValue RIDE = B
+            .comment("Whether /caravanride sells passage to linked stops (with a caravan standing nearby).")
+            .define("caravanRide", true);
+    public static final ModConfigSpec.IntValue FARE_BASE = B
+            .comment("Base fare of a caravan passage, in emeralds.")
+            .defineInRange("fareBase", 6, 0, 64);
+    public static final ModConfigSpec.IntValue FARE_PER_100 = B
+            .comment("Emeralds added to the fare per 100 blocks of the journey.")
+            .defineInRange("farePer100Blocks", 2, 0, 32);
+    public static final ModConfigSpec.IntValue PASS_DAYS = B
+            .comment("How many days the free passages earned by guarding a caravan stay good (0: guards earn no passages).")
+            .defineInRange("guardPassDays", 7, 0, 365);
+    public static final ModConfigSpec.BooleanValue GUARD = B
+            .comment("Whether players can sign on with /caravanguard as a caravan's guard for a stint (a wage and guild reputation on arrival).")
+            .define("caravanGuard", true);
     public static final ModConfigSpec.DoubleValue ORDER_MARKUP = B
             .comment("Price multiplier of a book ordered with /caravanorder instead of waiting for it to be on the caravans' shelf (mending 38 -> 57 at 1.5).")
             .defineInRange("specialOrderMarkup", 1.5, 1.0, 4.0);

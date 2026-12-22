@@ -326,6 +326,7 @@ public final class Frontier {
 
     public static void tick(ServerLevel level) {
         long now = level.getGameTime();
+        Caravanserai.tick(level);
         if (now % 6000 == 0 && CCConfig.FOUNDER_SETTLERS.get() > 0) {
             CaravanData data = CaravanData.get(level);
             for (BlockPos bell : Villages.founders(data, Villages.dimOf(level))) {

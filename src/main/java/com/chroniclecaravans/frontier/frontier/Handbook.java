@@ -19,7 +19,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 public final class Handbook {
     private Handbook() {}
 
-    private static final int PAGES = 9;
+    private static final int PAGES = 12;
 
     public static ItemStack book() {
         List<Component> pages = new ArrayList<>();

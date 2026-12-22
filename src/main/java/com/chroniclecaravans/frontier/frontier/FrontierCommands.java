@@ -38,6 +38,15 @@ public final class FrontierCommands {
                 .then(Commands.literal("join").then(Commands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.word())
                         .executes(c -> Parties.join(c.getSource().getPlayerOrException(), com.mojang.brigadier.arguments.StringArgumentType.getString(c, "name")))))
                 .then(Commands.literal("leave").executes(c -> Parties.leave(c.getSource().getPlayerOrException()))));
+        e.getDispatcher().register(Commands.literal("caravanride")
+                .executes(c -> Caravanserai.list(c.getSource().getPlayerOrException()))
+                .then(Commands.argument("x", com.mojang.brigadier.arguments.IntegerArgumentType.integer())
+                        .then(Commands.argument("z", com.mojang.brigadier.arguments.IntegerArgumentType.integer())
+                                .executes(c -> Caravanserai.ride(c.getSource().getPlayerOrException(),
+                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "x"),
+                                        com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(c, "z"))))));
+        e.getDispatcher().register(Commands.literal("caravanguard")
+                .executes(c -> Caravanserai.guard(c.getSource().getPlayerOrException())));
         e.getDispatcher().register(Commands.literal("caravanorder")
                 .executes(c -> Orders.list(c.getSource().getPlayerOrException()))
                 .then(Commands.argument("book", com.mojang.brigadier.arguments.StringArgumentType.word())
