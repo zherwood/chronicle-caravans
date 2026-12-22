@@ -1,0 +1,217 @@
+
+Welcome to Gradle 9.2.1!
+
+Here are the highlights of this release:
+ - Windows ARM support
+ - Improved publishing APIs
+ - Better guidance for dependency verification failures
+
+For more details see https://docs.gradle.org/9.2.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.2.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Creating Minecraft artifacts without recompilation.
+
+> Task :createMinecraftArtifacts
+Loaded 131 artifacts from /home/runner/work/chronicle-caravans/chronicle-caravans/build/tmp/createMinecraftArtifacts/nfrt_artifact_manifest.properties
+[1m*** Started working on [4mdownloadJson[23;0m[23;0m
+ [1m[92m✓[23;0m Completed [4mdownloadJson[23;0m in 0.02s
+[1m*** Started working on [4mdownloadClientMappings[23;0m[23;0m
+[1m*** Started working on [4mdownloadClient[23;0m[23;0m
+[1m*** Started working on [4mdownloadServer[23;0m[23;0m
+ [1m[92m✓[23;0m Completed [4mdownloadClient[23;0m in 0.02s
+ [1m[92m✓[23;0m Completed [4mdownloadClientMappings[23;0m in 0.02s
+ [1m[92m✓[23;0m Completed [4mdownloadServer[23;0m in 0.02s
+[1m*** Started working on [4mmergeMappings[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mmergeMappings[23;0m in 0.00s
+[1m*** Started working on [4mstripClient[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mstripClient[23;0m in 0.00s
+[1m*** Started working on [4mextractServer[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mextractServer[23;0m in 0.00s
+[1m*** Started working on [4mstripServer[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mstripServer[23;0m in 0.00s
+[1m*** Started working on [4mmerge[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mmerge[23;0m in 0.00s
+[1m*** Started working on [4mrename[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mrename[23;0m in 0.00s
+[1m*** Started working on [4mbinaryPatch[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mbinaryPatch[23;0m in 0.00s
+[1m*** Started working on [4mcopyUnpatchedClasses[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mcopyUnpatchedClasses[23;0m in 0.00s
+[1m*** Started working on [4mapplyDevTransforms[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mapplyDevTransforms[23;0m in 0.00s
+[1m*** Started working on [4mbinaryWithNeoForge[23;0m[23;0m
+ [1m[92m♻[23;0m Used cache of [4mbinaryWithNeoForge[23;0m in 0.02s
+Performing periodic cache maintenance on /home/runner/.gradle/caches/neoformruntime
+Cleaning intermediate results cache in /home/runner/.gradle/caches/neoformruntime/intermediate_results
+ Maximum age: 744h
+ Maximum cache size: 10 GiB
+ [0;2;3m22 files found[23;0m
+ [0;2;3m155 MiB overall size[23;0m
+ [0;2;3m0 expired keys found[23;0m
+[0;2;3m Deleted 19 outdated lock files
+Total runtime: 1.02s
+
+
+> Task :compileJava
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/frontier/Handbook.java:19: error: duplicate class: com.chroniclecaravans.frontier.Handbook
+public final class Handbook {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/frontier/Professions.java:33: error: duplicate class: com.chroniclecaravans.frontier.Professions
+public final class Professions {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/frontier/Frontier.java:42: error: duplicate class: com.chroniclecaravans.frontier.Frontier
+public final class Frontier {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/frontier/GoodsTypes.java:23: error: duplicate class: com.chroniclecaravans.frontier.GoodsTypes
+public final class GoodsTypes {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/frontier/FrontierCommands.java:25: error: duplicate class: com.chroniclecaravans.frontier.FrontierCommands
+public final class FrontierCommands {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/frontier/Villages.java:26: error: duplicate class: com.chroniclecaravans.frontier.Villages
+public final class Villages {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/Parties.java:16: error: duplicate class: com.chroniclecaravans.frontier.Parties
+public final class Parties {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/VillageMaps.java:24: error: duplicate class: com.chroniclecaravans.frontier.VillageMaps
+public final class VillageMaps {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/entity/CaravanMaster.java:300: error: constructor StopContext in record StopContext cannot be applied to given types;
+        ctx = new com.chroniclecaravans.world.StopContext(origin(), net, ctx == null ? 1 : ctx.linked(), ctx == null ? 0 : ctx.roads());
+              ^
+  required: VillageType,Set<VillageType>,int
+  found:    VillageType,Set<VillageType>,int,ctx == nul[...]ads()
+  reason: actual and formal argument lists differ in length
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/entity/CaravanMaster.java:300: error: cannot find symbol
+        ctx = new com.chroniclecaravans.world.StopContext(origin(), net, ctx == null ? 1 : ctx.linked(), ctx == null ? 0 : ctx.roads());
+                                                                                                                              ^
+  symbol:   method roads()
+  location: variable ctx of type StopContext
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/Region.java:324: error: cannot find symbol
+        if (ctx.size() < m.net() || ctx.roads() < m.roads()) return false;
+                                       ^
+  symbol:   method roads()
+  location: variable ctx of type StopContext
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/Region.java:324: error: cannot find symbol
+        if (ctx.size() < m.net() || ctx.roads() < m.roads()) return false;
+                                                   ^
+  symbol:   method roads()
+  location: variable m of type Meta
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/Region.java:343: error: cannot find symbol
+        int bonus = ctx == null ? 0 : Math.min(4, Math.max(0, ctx.size() - 1)) + 2 * Math.max(0, ctx.network().size() - 1) + Math.min(2, ctx.roads() / 2);
+                                                                                                                                            ^
+  symbol:   method roads()
+  location: variable ctx of type StopContext
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/world/Logistics.java:126: error: constructor StopContext in record StopContext cannot be applied to given types;
+        return new StopContext(st.type, types, members.size() - 1, roads);
+               ^
+  required: VillageType,Set<VillageType>,int
+  found:    VillageType,EnumSet<VillageType>,int,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/world/Towns.java:271: error: cannot find symbol
+            com.chroniclecaravans.frontier.Villages.assignJob(v, stop.type, level.getRandom());
+                                                   ^
+  symbol:   method assignJob(Villager,VillageType,RandomSource)
+  location: class Villages
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/client/ClientSetup.java:12: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
+@EventBusSubscriber(modid = ChronicleCaravans.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+                                                     ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/client/ClientSetup.java:12: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
+@EventBusSubscriber(modid = ChronicleCaravans.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+                                                                             ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+15 errors
+2 warnings
+
+> Task :compileJava FAILED
+
+[Incubating] Problems report is available at: file:///home/runner/work/chronicle-caravans/chronicle-caravans/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler output below.
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/entity/CaravanMaster.java:300: error: constructor StopContext in record StopContext cannot be applied to given types;
+          ctx = new com.chroniclecaravans.world.StopContext(origin(), net, ctx == null ? 1 : ctx.linked(), ctx == null ? 0 : ctx.roads());
+                ^
+    required: VillageType,Set<VillageType>,int
+    found:    VillageType,Set<VillageType>,int,ctx == nul[...]ads()
+    reason: actual and formal argument lists differ in length
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/world/Logistics.java:126: error: constructor StopContext in record StopContext cannot be applied to given types;
+          return new StopContext(st.type, types, members.size() - 1, roads);
+                 ^
+    required: VillageType,Set<VillageType>,int
+    found:    VillageType,EnumSet<VillageType>,int,int
+    reason: actual and formal argument lists differ in length
+  Note: Recompile with -Xlint:deprecation for details.
+  Note: Some input files use or override a deprecated API.
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/client/ClientSetup.java:12: warning: [removal] bus() in EventBusSubscriber has been deprecated and marked for removal
+  @EventBusSubscriber(modid = ChronicleCaravans.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+                                                       ^
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/client/ClientSetup.java:12: warning: [removal] Bus in EventBusSubscriber has been deprecated and marked for removal
+  @EventBusSubscriber(modid = ChronicleCaravans.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+                                                                               ^
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/entity/CaravanMaster.java:300: error: cannot find symbol
+          ctx = new com.chroniclecaravans.world.StopContext(origin(), net, ctx == null ? 1 : ctx.linked(), ctx == null ? 0 : ctx.roads());
+                                                                                                                                ^
+    symbol:   method roads()
+    location: variable ctx of type StopContext
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/Region.java:324: error: cannot find symbol
+          if (ctx.size() < m.net() || ctx.roads() < m.roads()) return false;
+                                         ^
+    symbol:   method roads()
+    location: variable ctx of type StopContext
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/Region.java:324: error: cannot find symbol
+          if (ctx.size() < m.net() || ctx.roads() < m.roads()) return false;
+                                                     ^
+    symbol:   method roads()
+    location: variable m of type Meta
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/Region.java:343: error: cannot find symbol
+          int bonus = ctx == null ? 0 : Math.min(4, Math.max(0, ctx.size() - 1)) + 2 * Math.max(0, ctx.network().size() - 1) + Math.min(2, ctx.roads() / 2);
+                                                                                                                                              ^
+    symbol:   method roads()
+    location: variable ctx of type StopContext
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/world/Towns.java:271: error: cannot find symbol
+              com.chroniclecaravans.frontier.Villages.assignJob(v, stop.type, level.getRandom());
+                                                     ^
+    symbol:   method assignJob(Villager,VillageType,RandomSource)
+    location: class Villages
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/frontier/Handbook.java:19: error: duplicate class: com.chroniclecaravans.frontier.Handbook
+  public final class Handbook {
+               ^
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/frontier/Professions.java:33: error: duplicate class: com.chroniclecaravans.frontier.Professions
+  public final class Professions {
+               ^
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/frontier/Frontier.java:42: error: duplicate class: com.chroniclecaravans.frontier.Frontier
+  public final class Frontier {
+               ^
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/frontier/GoodsTypes.java:23: error: duplicate class: com.chroniclecaravans.frontier.GoodsTypes
+  public final class GoodsTypes {
+               ^
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/frontier/FrontierCommands.java:25: error: duplicate class: com.chroniclecaravans.frontier.FrontierCommands
+  public final class FrontierCommands {
+               ^
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/frontier/Villages.java:26: error: duplicate class: com.chroniclecaravans.frontier.Villages
+  public final class Villages {
+               ^
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/Parties.java:16: error: duplicate class: com.chroniclecaravans.frontier.Parties
+  public final class Parties {
+               ^
+  /home/runner/work/chronicle-caravans/chronicle-caravans/src/main/java/com/chroniclecaravans/frontier/VillageMaps.java:24: error: duplicate class: com.chroniclecaravans.frontier.VillageMaps
+  public final class VillageMaps {
+               ^
+  15 errors
+  2 warnings
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to generate a Build Scan (powered by Develocity).
+
+BUILD FAILED in 11s
+2 actionable tasks: 2 executed

@@ -1,0 +1,96 @@
+
+Welcome to Gradle 8.9!
+
+Here are the highlights of this release:
+ - Enhanced Error and Warning Messages
+ - IDE Integration Improvements
+ - Daemon JVM Information
+
+For more details see https://docs.gradle.org/8.9/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.9/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+
+> Configure project :
+Neither the 'eclipse' nor the 'idea' plugins were found, but IDE resource copy has been enabled.
+
+> Task :compileJava
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/frontier/frontier/Handbook.java:19: error: duplicate class: com.chroniclecaravans.frontier.Handbook
+public final class Handbook {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/frontier/frontier/Professions.java:33: error: duplicate class: com.chroniclecaravans.frontier.Professions
+public final class Professions {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/frontier/frontier/Frontier.java:42: error: duplicate class: com.chroniclecaravans.frontier.Frontier
+public final class Frontier {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/frontier/frontier/GoodsTypes.java:23: error: duplicate class: com.chroniclecaravans.frontier.GoodsTypes
+public final class GoodsTypes {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/frontier/frontier/FrontierCommands.java:25: error: duplicate class: com.chroniclecaravans.frontier.FrontierCommands
+public final class FrontierCommands {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/frontier/frontier/Villages.java:26: error: duplicate class: com.chroniclecaravans.frontier.Villages
+public final class Villages {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/frontier/Parties.java:16: error: duplicate class: com.chroniclecaravans.frontier.Parties
+public final class Parties {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/frontier/VillageMaps.java:24: error: duplicate class: com.chroniclecaravans.frontier.VillageMaps
+public final class VillageMaps {
+             ^
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/entity/CaravanMaster.java:300: error: constructor StopContext in record StopContext cannot be applied to given types;
+        ctx = new com.chroniclecaravans.world.StopContext(origin(), net, ctx == null ? 1 : ctx.linked(), ctx == null ? 0 : ctx.roads());
+              ^
+  required: VillageType,Set<VillageType>,int
+  found:    VillageType,Set<VillageType>,int,ctx == nul[...]ads()
+  reason: actual and formal argument lists differ in length
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/entity/CaravanMaster.java:300: error: cannot find symbol
+        ctx = new com.chroniclecaravans.world.StopContext(origin(), net, ctx == null ? 1 : ctx.linked(), ctx == null ? 0 : ctx.roads());
+                                                                                                                              ^
+  symbol:   method roads()
+  location: variable ctx of type StopContext
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/Region.java:324: error: cannot find symbol
+        if (ctx.size() < m.net() || ctx.roads() < m.roads()) return false;
+                                       ^
+  symbol:   method roads()
+  location: variable ctx of type StopContext
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/Region.java:324: error: cannot find symbol
+        if (ctx.size() < m.net() || ctx.roads() < m.roads()) return false;
+                                                   ^
+  symbol:   method roads()
+  location: variable m of type Meta
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/Region.java:343: error: cannot find symbol
+        int bonus = ctx == null ? 0 : Math.min(4, Math.max(0, ctx.size() - 1)) + 2 * Math.max(0, ctx.network().size() - 1) + Math.min(2, ctx.roads() / 2);
+                                                                                                                                            ^
+  symbol:   method roads()
+  location: variable ctx of type StopContext
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/world/Logistics.java:126: error: constructor StopContext in record StopContext cannot be applied to given types;
+        return new StopContext(st.type, types, members.size() - 1, roads);
+               ^
+  required: VillageType,Set<VillageType>,int
+  found:    VillageType,EnumSet<VillageType>,int,int
+  reason: actual and formal argument lists differ in length
+/home/runner/work/chronicle-caravans/chronicle-caravans/targets/forge-1.21.1/build/ported/java/com/chroniclecaravans/world/Towns.java:271: error: cannot find symbol
+            com.chroniclecaravans.frontier.Villages.assignJob(v, stop.type, level.getRandom());
+                                                   ^
+  symbol:   method assignJob(Villager,VillageType,RandomSource)
+  location: class Villages
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+15 errors
+
+> Task :compileJava FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':compileJava'.
+> Compilation failed; see the compiler error output for details.
+
+* Try:
+> Run with --info option to get more log output.
+> Run with --scan to get full insights.
+
+BUILD FAILED in 20s
+1 actionable task: 1 executed
